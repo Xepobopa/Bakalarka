@@ -49,7 +49,7 @@ export const en: Dictionary = {
       rowsHint: 'Rows: Plaintext → Repeated Key → Ciphertext',
       resultLabel: 'Result:',
       tabulaRectaTitle: 'Tabula Recta (26 × 26)',
-      tabulaRectaLegend: 'Columns = Plaintext · Rows = Key',
+      tabulaRectaLegend: 'Columns = Plaintext · Rows = Key · Click any letter',
     },
     rle: {
       bitmapTitle: '8×8 Bitmap (click or drag)',

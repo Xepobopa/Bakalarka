@@ -49,7 +49,7 @@ export const sk: Dictionary = {
       rowsHint: 'Riadky: Otvorený text → Opakovaný kľúč → Zašifrovaný text',
       resultLabel: 'Výsledok:',
       tabulaRectaTitle: 'Tabula Recta (26 × 26)',
-      tabulaRectaLegend: 'Stĺpce = Otvorený text · Riadky = Kľúč',
+      tabulaRectaLegend: 'Stĺpce = Otvorený text · Riadky = Kľúč · Klikni na písmeno',
     },
     rle: {
       bitmapTitle: 'Bitmapa 8×8 (klikni alebo potiahni)',

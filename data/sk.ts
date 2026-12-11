@@ -62,8 +62,9 @@ export const sk: Dictionary = {
         clear: 'Vymazať',
       },
       rawBitstream: 'Surový bitový tok (64 bitov)',
-      rleTokensHeader: 'RLE tokeny (počet úsekov: {count})',
+      rleTokensHeader: 'Ukladané RLE tokeny ({count})',
       countByBit: 'počet × bit',
+      formatNote: 'Každý token používa 4 bity na počet od 1 do 15 a 1 bit na hodnotu. Dlhšie úseky sa delia: 64 rovnakých pixelov je 15 + 15 + 15 + 15 + 4 (25 bitov).',
       sizeComparison: 'Porovnanie veľkosti (5 bitov / token)',
       expansion: 'zväčšenie',
       saved: 'úspora',
@@ -72,7 +73,7 @@ export const sk: Dictionary = {
       bitsUnit: 'bitov',
       bitsPerTokenSuffix: '× 5 bitov',
       expansionNote:
-        'Striedajúce sa bity vytvárajú veľa úsekov dĺžky 1, takže RLE výstup je väčší než pôvodná bitmapa.',
+        'Veľa krátkych úsekov môže vyžadovať viac bitov než pôvodná bitmapa.',
     },
     huffman: {
       sampleTextLabel: 'Vzorový text (A–Z)',
@@ -90,8 +91,9 @@ export const sk: Dictionary = {
       bitOne: 'bit',
       bitFew: 'bity',
       bitMany: 'bitov',
-      encodedBitstream: 'Zakódovaný tok ({encoded} bitov oproti {ascii} ASCII bitom)',
-      smallerThanAscii: 'o {percent} % menšie než 8-bitové ASCII',
+      encodedBitstream: 'Zakódovaný tok: {encoded} bitov oproti {ascii} bitom pri 8 bitoch na znak',
+      smallerThanAscii: 'Zakódovaný tok je o {percent} % menší',
+      comparisonNote: 'Porovnáva sa iba zakódovaný tok. Strom alebo kódová tabuľka a ďalšie metadáta sa nezapočítavajú, preto nemusí ísť o veľkosť celého komprimovaného súboru.',
     },
     flashcards: {
       mastered: 'Zvládnuté:',
@@ -351,13 +353,13 @@ export const sk: Dictionary = {
             {
               id: 'vt3',
               difficulty: 'Ťažká',
-              prompt: 'Dešifruj text "XYM", ak vieš, že kľúčové slovo je "SUN".',
-              given: 'Zašifrovaný text: XYM  |  Kľúčové slovo: SUN',
+              prompt: 'Dešifruj text "XOA", ak vieš, že kľúčové slovo je "SUN".',
+              given: 'Zašifrovaný text: XOA  |  Kľúčové slovo: SUN',
               placeholder: '3-písmenové slovo',
               answer: 'FUN',
               hints: [
-                'Pre každé písmeno prejdi do riadku kľúča vľavo (S, U, N), nájdi v ňom zašifrované písmeno (X, Y, M) a prečítaj názov stĺpca navrchu.',
-                'Riadok S → nájdi X → Stĺpec F. Riadok U → nájdi Y → Stĺpec U.',
+                'Pre každé písmeno prejdi do riadku kľúča vľavo (S, U, N), nájdi v ňom zašifrované písmeno (X, O, A) a prečítaj názov stĺpca navrchu.',
+                'Odčítaj posuny kľúča modulo 26: X − S = F, O − U = U, A − N = N.',
               ],
               takeaway:
                 'Dešifrovanie obráti postup: v riadku kľúča vyhľadáš šifrovaný znak a hore odčítaš stĺpec.',
@@ -432,7 +434,7 @@ export const sk: Dictionary = {
             steps: [
               'Čítaj binárny obrázok alebo dátový tok zľava doprava, riadok po riadku.',
               'Zoskup za sebou idúce rovnaké bity do súvislého úseku ("behu").',
-              'Každý úsek zapíš ako počet×bit (napr. 00000111 sa zapíše ako 5×0 3×1).',
+              'Každý úsek zapíš ako počet×bit; v tomto modeli rozdeľ úseky dlhšie než 15 na tokeny s dĺžkou najviac 15.',
             ],
             realWorld:
               'Veľmi účinné pri faxových prenosoch, čiernobielych obrázkoch a ikonách s jednoliatymi plochami, no pri šume alebo šachovnicovom vzore objem dát zväčšuje.',
@@ -448,7 +450,7 @@ export const sk: Dictionary = {
               id: 'r2',
               tag: 'Algoritmus',
               front: 'Kódovanie dĺžky behu (RLE)',
-              back: 'Ukladá postupnosti rovnakých po sebe idúcich hodnôt ("úseky") ako jedinú dvojicu počet + hodnota.',
+              back: 'Ukladá po sebe idúce rovnaké hodnoty ako dvojice počet + hodnota. Tento model delí úseky dlhšie než 15 na viac tokenov.',
             },
             {
               id: 'r3',
@@ -542,7 +544,7 @@ export const sk: Dictionary = {
               ],
               correct: 1,
               explanation:
-                'Každý pixel tvorí úsek dĺžky 1, takže ukladanie počtu pre každý bit vedie k zväčšeniu dát.',
+                'Pri čítaní po riadkoch vzniká veľa krátkych úsekov, takže ukladanie ich počtov zväčšuje objem dát.',
             },
             {
               q: 'Je binárne RLE stratová alebo bezstratová metóda kompresie?',
@@ -594,7 +596,7 @@ export const sk: Dictionary = {
               id: 'h1',
               tag: 'Princíp',
               front: 'Kódovanie s premenlivou dĺžkou',
-              back: 'Namiesto pevných 8 bitov ASCII pre každý znak dostanú časté symboly krátke kódy (1–2 bity) a zriedkavé dlhšie kódy.',
+              back: 'Na rozdiel od 8-bitového zápisu každého znaku Huffmanovo kódovanie priraďuje častejším znakom kratšie a zriedkavejším dlhšie kódy.',
             },
             {
               id: 'h2',
@@ -611,31 +613,29 @@ export const sk: Dictionary = {
             {
               id: 'h4',
               tag: 'Porovnanie',
-              front: 'ASCII vs. Huffman',
-              back: 'Štandardné ASCII minie 8 bitov na znak bez ohľadu na frekvenciu; Huffman sa prispôsobí konkrétnemu rozloženiu znakov.',
+              front: '8-bitový zápis a Huffman',
+              back: 'Model porovnáva zakódovaný tok s 8 bitmi na znak bez stromu alebo kódovej tabuľky a ďalších metadát; nemusí teda ísť o veľkosť celého súboru.',
             },
             {
               id: 'h5',
               tag: 'Obmedzenie',
               front: 'Rovnomerné rozdelenie',
-              back: 'Ak sa každý znak vyskytuje s úplne rovnakou frekvenciou, strom sa vyváži a Huffman prinesie len minimálnu úsporu oproti kódom pevnej dĺžky.',
+              back: 'Pri rovnakých frekvenciách majú kódy podobné dĺžky. Úspora závisí od zvoleného kódu s pevnou dĺžkou, s ktorým porovnávame.',
             },
           ],
           tasks: [
             {
               id: 'ht1',
               difficulty: 'Ľahká',
-              prompt:
-                'V slove "MISSISSIPPI" (M:1, P:2, I:4, S:4), ktorý znak skončí najbližšie ku koreňu s najkratším bitovým kódom?',
-              given: 'Frekvencie: M=1, P=2, I=4, S=4',
+              prompt: 'Pomocou tabuľky { A = 0, N = 10, B = 11 } dekóduj krátky kód 10.',
+              given: 'Kód: 10  |  A=0, N=10, B=11',
               placeholder: 'Jedno písmeno',
-              answer: 'I',
-              altAnswers: ['S'],
+              answer: 'N',
               hints: [
-                'Huffman priraďuje najkratšie kódy najčastejším znakom.',
-                'I a S majú zhodne najvyššiu frekvenciu (4), takže oba zostávajú blízko vrcholu.',
+                'Nájdi kód 10 v zadanej kódovej tabuľke.',
+                'Kód 10 patrí písmenu N.',
               ],
-              takeaway: 'Časté symboly sa spájajú ako posledné, takže ich cesta od koreňa zostáva krátka.',
+              takeaway: 'Kódová tabuľka priraďuje každému bitovému zápisu príslušný znak.',
             },
             {
               id: 'ht2',
@@ -654,15 +654,15 @@ export const sk: Dictionary = {
             {
               id: 'ht3',
               difficulty: 'Ťažká',
-              prompt: 'S tabuľkou { A = 0, N = 10, B = 11 }, koľko bitov spolu zakóduje slovo "NAB"?',
-              given: 'Slovo: NAB  |  A=0, N=10, B=11',
+              prompt: 'Pre BANANA porovnaj tabuľky A: { A=0, N=10, B=11 } a B: { B=0, A=10, N=11 }. O koľko bitov menej zaberie zakódovaný tok s tabuľkou A než s B?',
+              given: 'BANANA  |  A sa vyskytuje 3-krát, N 2-krát, B raz',
               placeholder: 'Počet bitov',
-              answer: '5',
+              answer: '2',
               hints: [
-                'N = 2 bity (10), A = 1 bit (0), B = 2 bity (11).',
-                'Spočítaj dĺžky: 2 + 1 + 2.',
+                'Vynásob dĺžku kódu frekvenciou každého znaku a výsledky pre každú tabuľku sčítaj.',
+                'Tabuľka A potrebuje 3×1 + 2×2 + 1×2 = 9 bitov; tabuľka B potrebuje 3×2 + 2×2 + 1×1 = 11 bitov.',
               ],
-              takeaway: '5 bitov v porovnaní s 24 bitmi v 8-bitovom ASCII.',
+              takeaway: 'Priradenie najkratšieho kódu najčastejšiemu znaku tu ušetrí 2 bity toku; tabuľky a ďalšie metadáta nie sú započítané.',
             },
           ],
           quiz: [
@@ -691,22 +691,22 @@ export const sk: Dictionary = {
                 'Dekódovanie sa zastaví hneď po dosiahnutí listu, takže žiadna cesta nemôže pokračovať cez iný symbol.',
             },
             {
-              q: 'Kedy Huffmanovo kódovanie neprináša výhodu oproti kódovaniu s pevnou dĺžkou?',
+              q: 'Ako sa pri štyroch rovnako častých znakoch líši dĺžka Huffmanovho toku od pevného 2-bitového kódu na znak?',
               options: [
-                'Keď je text veľmi dlhý',
-                'Keď sa všetky znaky vyskytujú s rovnakou frekvenciou',
-                'Keď je text písaný veľkými písmenami',
-                'Keď jedno písmeno výrazne dominuje',
+                'Je rovnaká',
+                'Je vždy polovičná',
+                'Je vždy dvojnásobná',
+                'Nedá sa dekódovať',
               ],
-              correct: 1,
+              correct: 0,
               explanation:
-                'Rovnaké frekvencie vytvoria vyvážený strom, kde majú všetky kódy podobnú dĺžku.',
+                'Každý znak dostane 2-bitový Huffmanov kód, rovnako ako v pevnom 2-bitovom zápise. Metadáta sa nezapočítavajú.',
             },
             {
               q: 'Ak má písmeno "E" 1-bitový kód a vyskytne sa 50-krát, koľko bitov zaberie týchto 50 výskytov?',
               options: ['50 bitov', '100 bitov', '400 bitov', '8 bitov'],
               correct: 0,
-              explanation: '50 × 1 bit = 50 bitov (oproti 400 bitom v 8-bitovom ASCII).',
+              explanation: '50 × 1 bit = 50 bitov toku oproti 400 bitom pri 8 bitoch na znak; metadáta nie sú započítané.',
             },
             {
               q: 'Čo musí byť uložené spolu s Huffmanovým bitovým tokom, aby ho prijímač dokázal dekódovať?',

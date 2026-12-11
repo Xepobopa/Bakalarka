@@ -62,8 +62,9 @@ export const en: Dictionary = {
         clear: 'Clear',
       },
       rawBitstream: 'Raw Bitstream (64 bits)',
-      rleTokensHeader: 'RLE Tokens ({count} runs)',
+      rleTokensHeader: 'RLE storage tokens ({count})',
       countByBit: 'count × bit',
+      formatNote: 'Each token uses 4 bits for a count from 1 to 15 and 1 bit for the value. Longer runs are split: 64 identical pixels become 15 + 15 + 15 + 15 + 4 (25 bits).',
       sizeComparison: 'Size Comparison (5 bits / token)',
       expansion: 'expansion',
       saved: 'saved',
@@ -72,7 +73,7 @@ export const en: Dictionary = {
       bitsUnit: 'bits',
       bitsPerTokenSuffix: '× 5 bits',
       expansionNote:
-        'Alternating bits create many runs of length 1, making the RLE output larger than the raw bitmap.',
+        'Many short runs can require more bits to store than the raw bitmap.',
     },
     huffman: {
       sampleTextLabel: 'Sample Text (A–Z)',
@@ -90,8 +91,9 @@ export const en: Dictionary = {
       bitOne: 'bit',
       bitFew: 'bits',
       bitMany: 'bits',
-      encodedBitstream: 'Encoded Bitstream ({encoded} bits vs {ascii} ASCII bits)',
-      smallerThanAscii: '{percent}% smaller than 8-bit ASCII',
+      encodedBitstream: 'Encoded stream: {encoded} bits vs {ascii} bits at 8 bits per character',
+      smallerThanAscii: 'Encoded stream: {percent}% smaller',
+      comparisonNote: 'Only the encoded stream is compared. The tree or codebook and other metadata are excluded, so this is not necessarily the size of the complete compressed file.',
     },
     flashcards: {
       mastered: 'Mastered:',
@@ -350,13 +352,13 @@ export const en: Dictionary = {
             {
               id: 'vt3',
               difficulty: 'Hard',
-              prompt: 'Decrypt the ciphertext "XYM" knowing that the keyword is "SUN".',
-              given: 'Ciphertext: XYM  |  Keyword: SUN',
+              prompt: 'Decrypt the ciphertext "XOA" knowing that the keyword is "SUN".',
+              given: 'Ciphertext: XOA  |  Keyword: SUN',
               placeholder: '3-letter plaintext',
               answer: 'FUN',
               hints: [
-                'For each letter, go to the Key row on the left (S, U, N), scan across to find the Ciphertext letter (X, Y, M), and read the column header at the top.',
-                'Row S → find X → Column F. Row U → find Y → Column U.',
+                'For each letter, go to the key row on the left (S, U, N), find the ciphertext letter (X, O, A), and read the column header.',
+                'Subtract the key shifts modulo 26: X − S = F, O − U = U, A − N = N.',
               ],
               takeaway:
                 'Decryption reverses the lookup: locate the ciphertext inside the key row and read the top column.',
@@ -431,7 +433,7 @@ export const en: Dictionary = {
             steps: [
               'Read the binary image or data stream left-to-right, row by row.',
               'Group consecutive identical bits into a continuous "run".',
-              'Record each run as count×bit (e.g., 00000111 becomes 5×0 3×1).',
+              'Record each run as count×bit; in this model, split runs longer than 15 into tokens of at most 15.',
             ],
             realWorld:
               'Effective for fax transmission, monochrome graphics, and solid-color icons, but expands file size on noisy or alternating patterns.',
@@ -447,7 +449,7 @@ export const en: Dictionary = {
               id: 'r2',
               tag: 'Algorithm',
               front: 'Run-Length Encoding (RLE)',
-              back: 'Stores sequences of identical consecutive values ("runs") as a single count + value pair.',
+              back: 'Stores consecutive identical values as count + value pairs. This model splits runs longer than 15 into multiple tokens.',
             },
             {
               id: 'r3',
@@ -540,7 +542,7 @@ export const en: Dictionary = {
               ],
               correct: 1,
               explanation:
-                'Every pixel is a run of length 1, so storing counts for every bit causes data expansion.',
+                'The row-by-row stream contains many short runs, so storing their counts causes data expansion.',
             },
             {
               q: 'Is Binary RLE a lossy or lossless compression method?',
@@ -591,7 +593,7 @@ export const en: Dictionary = {
               id: 'h1',
               tag: 'Principle',
               front: 'Variable-Length Coding',
-              back: 'Instead of fixed 8-bit ASCII for every letter, frequent symbols get short codes (1–2 bits) and rare symbols get longer codes.',
+              back: 'Unlike an 8-bit-per-character representation, Huffman coding assigns shorter codes to frequent symbols and longer codes to rarer ones.',
             },
             {
               id: 'h2',
@@ -608,31 +610,29 @@ export const en: Dictionary = {
             {
               id: 'h4',
               tag: 'Comparison',
-              front: 'ASCII vs. Huffman',
-              back: 'Standard ASCII spends 8 bits per character regardless of frequency; Huffman adapts to the exact symbol distribution.',
+              front: '8-bit representation vs. Huffman',
+              back: 'The model compares the encoded stream with 8 bits per character, excluding the tree or codebook and other metadata; it is not necessarily the complete compressed file size.',
             },
             {
               id: 'h5',
               tag: 'Limitation',
               front: 'Uniform Distribution',
-              back: 'If every character appears with the exact same frequency, the tree balances out and Huffman offers minimal savings over fixed-length codes.',
+              back: 'Equal frequencies produce similarly sized codes. Savings depend on the fixed-length representation used for comparison.',
             },
           ],
           tasks: [
             {
               id: 'ht1',
               difficulty: 'Easy',
-              prompt:
-                'In "MISSISSIPPI" (M:1, P:2, I:4, S:4), which character ends up nearest the root with the shortest bit code?',
-              given: 'Frequencies: M=1, P=2, I=4, S=4',
+              prompt: 'Using the codebook { A = 0, N = 10, B = 11 }, decode the short code 10.',
+              given: 'Code: 10  |  A=0, N=10, B=11',
               placeholder: 'Single letter',
-              answer: 'I',
-              altAnswers: ['S'],
+              answer: 'N',
               hints: [
-                'Huffman assigns the shortest codes to the most frequent characters.',
-                'I and S tie for the highest frequency (4), so either stays near the top.',
+                'Find the code 10 in the given codebook.',
+                'The code 10 is assigned to N.',
               ],
-              takeaway: 'Frequent symbols are merged last, keeping their path from the root short.',
+              takeaway: 'A codebook maps each bit sequence to its corresponding symbol.',
             },
             {
               id: 'ht2',
@@ -651,15 +651,15 @@ export const en: Dictionary = {
             {
               id: 'ht3',
               difficulty: 'Hard',
-              prompt: 'With codebook { A = 0, N = 10, B = 11 }, how many total bits encode the word "NAB"?',
-              given: 'Word: NAB  |  A=0, N=10, B=11',
+              prompt: 'For BANANA, compare the codebooks A: { A=0, N=10, B=11 } and B: { B=0, A=10, N=11 }. How many fewer bits does A use than B for the encoded stream?',
+              given: 'BANANA  |  A appears 3 times, N 2 times, B once',
               placeholder: 'Number of bits',
-              answer: '5',
+              answer: '2',
               hints: [
-                'N = 2 bits (10), A = 1 bit (0), B = 2 bits (11).',
-                'Sum the lengths: 2 + 1 + 2.',
+                'Multiply each code length by the frequency of its symbol, then add the results for each codebook.',
+                'Codebook A uses 3×1 + 2×2 + 1×2 = 9 bits; codebook B uses 3×2 + 2×2 + 1×1 = 11 bits.',
               ],
-              takeaway: '5 bits compared to 24 bits in 8-bit ASCII.',
+              takeaway: 'Giving the most frequent symbol the shortest code saves 2 stream bits here; codebook and other metadata are excluded.',
             },
           ],
           quiz: [
@@ -688,22 +688,22 @@ export const en: Dictionary = {
                 'Decoding stops as soon as a leaf is reached, so no path can continue through another symbol.',
             },
             {
-              q: 'When does Huffman coding give no advantage over fixed-length coding?',
+              q: 'For four equally frequent symbols, how does Huffman stream length compare with a fixed 2-bit-per-symbol code?',
               options: [
-                'When the text is very long',
-                'When all characters occur with equal frequency',
-                'When the text is uppercase',
-                'When one letter dominates',
+                'It is the same',
+                'It is always half as long',
+                'It is always twice as long',
+                'It cannot be decoded',
               ],
-              correct: 1,
+              correct: 0,
               explanation:
-                'Equal frequencies produce a balanced tree where all codes have similar length.',
+                'Each symbol receives a 2-bit Huffman code, matching the fixed 2-bit representation. This excludes metadata.',
             },
             {
               q: 'If "E" has a 1-bit code and appears 50 times, how many bits do those 50 occurrences use?',
               options: ['50 bits', '100 bits', '400 bits', '8 bits'],
               correct: 0,
-              explanation: '50 × 1 bit = 50 bits (versus 400 bits in 8-bit ASCII).',
+              explanation: '50 × 1 bit = 50 stream bits, versus 400 bits at 8 bits per character; metadata is excluded.',
             },
             {
               q: 'What must be stored alongside a Huffman-compressed bitstream so the receiver can decode it?',

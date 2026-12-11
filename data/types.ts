@@ -125,6 +125,7 @@ export interface UiStrings {
     rawBitstream: string;
     rleTokensHeader: string;
     countByBit: string;
+    formatNote: string;
     sizeComparison: string;
     expansion: string;
     saved: string;
@@ -152,6 +153,7 @@ export interface UiStrings {
     bitMany: string;
     encodedBitstream: string;
     smallerThanAscii: string;
+    comparisonNote: string;
   };
   flashcards: {
     mastered: string;

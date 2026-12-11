@@ -17,8 +17,20 @@ export default function RLEModel({ strings }: RLEModelProps) {
   const [drawValue, setDrawValue] = useState<number>(1);
 
   const runs = useMemo(() => computeRLE(grid), [grid]);
+  const tokens = useMemo(
+    () => runs.flatMap(({ bit, count }) => {
+      const parts = [];
+      while (count > 15) {
+        parts.push({ bit, count: 15 });
+        count -= 15;
+      }
+      parts.push({ bit, count });
+      return parts;
+    }),
+    [runs]
+  );
   const originalBits = 64;
-  const compressedBits = runs.length * 5; // 4-bit count + 1-bit value
+  const compressedBits = tokens.length * 5; // 4-bit count + 1-bit value
   const diffPercent = Math.round(((originalBits - compressedBits) / originalBits) * 100);
   const isLarger = compressedBits > originalBits;
 
@@ -93,12 +105,13 @@ export default function RLEModel({ strings }: RLEModelProps) {
         <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--card)]">
           <div className="flex items-center justify-between mb-2 text-xs">
             <span className="font-medium uppercase tracking-wider text-[var(--comp)]">
-              {formatMessage(strings.rleTokensHeader, { count: runs.length })}
+              {formatMessage(strings.rleTokensHeader, { count: tokens.length })}
             </span>
             <span className="font-mono text-[var(--text-muted)]">{strings.countByBit}</span>
           </div>
+          <p className="text-xs text-[var(--text-muted)] mb-2">{strings.formatNote}</p>
           <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-            {runs.map((run, idx) => (
+            {tokens.map((run, idx) => (
               <span
                 key={idx}
                 className={`px-2 py-0.5 rounded font-mono text-xs font-semibold border ${
@@ -144,7 +157,7 @@ export default function RLEModel({ strings }: RLEModelProps) {
             <div>
               <div className="flex justify-between text-[var(--text)] font-semibold mb-1">
                 <span>
-                  {strings.rlePrefix} ({runs.length} {strings.bitsPerTokenSuffix})
+                  {strings.rlePrefix} ({tokens.length} {strings.bitsPerTokenSuffix})
                 </span>
                 <span>
                   {compressedBits} {strings.bitsUnit}

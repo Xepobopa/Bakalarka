@@ -15,6 +15,9 @@ export interface DashboardProps {
   plannedModules: PlannedModuleCard[];
   completedAlgos: Partial<Record<AlgoId, boolean>>;
   onOpenModule: (modId: ModuleId) => void;
+  onOpenTeachers: () => void;
+  teacherTitle: string;
+  teacherDescription: string;
   strings: UiStrings['dashboard'];
 }
 
@@ -36,11 +39,18 @@ export default function Dashboard({
   plannedModules,
   completedAlgos,
   onOpenModule,
+  onOpenTeachers,
+  teacherTitle,
+  teacherDescription,
   strings,
 }: DashboardProps) {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold tracking-tight text-[var(--text)]">{strings.heading}</h1>
+      <button type="button" onClick={onOpenTeachers} className="w-full text-left p-4 rounded-lg border border-[var(--enc)] bg-[var(--enc-tint)] hover:opacity-90 transition">
+        <span className="block font-semibold text-[var(--text)]">{teacherTitle} <ArrowRight className="inline w-4 h-4" /></span>
+        <span className="block mt-1 text-sm text-[var(--text-secondary)]">{teacherDescription}</span>
+      </button>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ACTIVE_MODULE_ORDER.map((modId) => {

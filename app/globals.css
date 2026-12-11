@@ -5,8 +5,12 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+html,
 body {
-  background: #eae7e0;
+  background: var(--page-canvas, #eae7e0);
+}
+
+body {
   color: #1e1f22;
   font-family: var(--font-sans);
 }

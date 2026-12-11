@@ -394,6 +394,7 @@ export default function HuffmanModel({ dark, strings }: HuffmanModelProps) {
                   percent: Math.round(((asciiBits - encodedBits.length) / asciiBits) * 100),
                 })}
               </div>
+              <p className="text-xs text-[var(--text-muted)]">{strings.comparisonNote}</p>
             </div>
           </div>
         </div>
